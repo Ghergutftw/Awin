@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: AwinPlayground
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

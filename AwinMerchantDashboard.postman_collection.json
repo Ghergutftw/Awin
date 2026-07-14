@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "Awin Merchant Dashboard API",
+    "description": "Backend API powering the Awin merchant dashboard.\n\nStart the app with `mvnw spring-boot:run` (Docker must be running), then use these requests.\n\nVariables:\n- `baseUrl` (default http://localhost:8080)\n- `merchantId` (default 1001 = Example Merchant, declining data; 1002 = Demo Merchant, growing data)\n\n`period` values: LAST_DAY, LAST_7_DAYS, LAST_30_DAYS, LAST_60_DAYS, LAST_90_DAYS (rolling windows ending today), LAST_MONTH, LAST_YEAR (previous calendar month/year).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "merchantId", "value": "1001" }
+  ],
+  "item": [
+    {
+      "name": "Merchants",
+      "item": [
+        {
+          "name": "List merchants",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/merchants",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "merchants"]
+            },
+            "description": "Powers the merchant selector in the dashboard header."
+          }
+        }
+      ]
+    },
+    {
+      "name": "KPI cards",
+      "item": [
+        {
+          "name": "Revenue",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/merchants/{{merchantId}}/metrics/revenue?period=LAST_90_DAYS",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "merchants", "{{merchantId}}", "metrics", "revenue"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "LAST_90_DAYS",
+                  "description": "LAST_DAY | LAST_7_DAYS | LAST_30_DAYS | LAST_60_DAYS | LAST_90_DAYS | LAST_MONTH | LAST_YEAR (defaults to LAST_90_DAYS if omitted)"
+                }
+              ]
+            },
+            "description": "Revenue KPI card: value in GBP plus % change vs. the previous equivalent period. changePercent is null when the comparison baseline is zero."
+          }
+        },
+        {
+          "name": "Transactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/merchants/{{merchantId}}/metrics/transactions?period=LAST_90_DAYS",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "merchants", "{{merchantId}}", "metrics", "transactions"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "LAST_90_DAYS",
+                  "description": "LAST_DAY | LAST_7_DAYS | LAST_30_DAYS | LAST_60_DAYS | LAST_90_DAYS | LAST_MONTH | LAST_YEAR (defaults to LAST_90_DAYS if omitted)"
+                }
+              ]
+            },
+            "description": "Transactions KPI card: count plus % change vs. the previous equivalent period."
+          }
+        },
+        {
+          "name": "Clicks",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/merchants/{{merchantId}}/metrics/clicks?period=LAST_90_DAYS",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "merchants", "{{merchantId}}", "metrics", "clicks"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "LAST_90_DAYS",
+                  "description": "LAST_DAY | LAST_7_DAYS | LAST_30_DAYS | LAST_60_DAYS | LAST_90_DAYS | LAST_MONTH | LAST_YEAR (defaults to LAST_90_DAYS if omitted)"
+                }
+              ]
+            },
+            "description": "Clicks KPI card: count plus % change vs. the previous equivalent period."
+          }
+        }
+      ],
+      "description": "Each card has its own period dropdown in the UI, so each metric is queried individually and can use a different period."
+    },
+    {
+      "name": "Revenue trend",
+      "item": [
+        {
+          "name": "Revenue trend (daily series)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/merchants/{{merchantId}}/metrics/revenue-trend?period=LAST_MONTH",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "merchants", "{{merchantId}}", "metrics", "revenue-trend"],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "LAST_MONTH",
+                  "description": "LAST_DAY | LAST_7_DAYS | LAST_30_DAYS | LAST_60_DAYS | LAST_90_DAYS | LAST_MONTH | LAST_YEAR (defaults to LAST_MONTH if omitted)"
+                }
+              ]
+            },
+            "description": "Chart data: total revenue and % change, plus two zero-filled daily series (`current` and `comparison`) ready to plot."
+          }
+        }
+      ]
+    },
+    {
+      "name": "To-do list",
+      "item": [
+        {
+          "name": "List to-dos",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/merchants/{{merchantId}}/todos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "merchants", "{{merchantId}}", "todos"]
+            },
+            "description": "Outstanding work items with a pre-rendered title, e.g. \"Remove 246 expired offers\"."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error cases",
+      "item": [
+        {
+          "name": "Unknown merchant (404)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/merchants/9999/todos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "merchants", "9999", "todos"]
+            },
+            "description": "Returns an RFC 7807 problem-detail body with status 404."
+          }
+        },
+        {
+          "name": "Invalid period (400)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/merchants/{{merchantId}}/metrics/revenue?period=BOGUS",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "merchants", "{{merchantId}}", "metrics", "revenue"],
+              "query": [
+                { "key": "period", "value": "BOGUS", "description": "Deliberately invalid to demonstrate the 400 response" }
+              ]
+            },
+            "description": "Returns an RFC 7807 problem-detail body with status 400 listing the allowed period values."
+          }
+        }
+      ]
+    }
+  ]
+}
